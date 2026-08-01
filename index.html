@@ -1,0 +1,299 @@
+
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Treino - Exercicios</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: #102018;
+            font-family: Arial, Helvetica, sans-serif;
+            background: linear-gradient(135deg, #071f18, #163b63);
+        }
+        header {
+            padding: 34px 18px;
+            color: white;
+            text-align: center;
+            background: radial-gradient(circle at top left, rgba(56, 217, 121, 0.35), transparent 34%);
+        }
+        header h1 {
+            margin: 0;
+            font-size: clamp(2.4rem, 8vw, 5rem);
+        }
+        header p {
+            max-width: 760px;
+            margin: 12px auto 0;
+            line-height: 1.6;
+        }
+        main {
+            width: min(1180px, calc(100% - 28px));
+            margin: 0 auto;
+            padding: 24px 0 46px;
+        }
+        .painel {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .cartao {
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.92);
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.22);
+        }
+        .info {
+            padding: 18px;
+        }
+        .info strong {
+            display: block;
+            color: #0b6b3b;
+            font-size: 2rem;
+        }
+        .link-frontend {
+            display: block;
+            color: #102018;
+            font-weight: 800;
+            word-break: break-all;
+        }
+        .mensagem {
+            display: none;
+            margin-bottom: 18px;
+            padding: 14px 16px;
+            border-radius: 16px;
+            font-weight: 700;
+        }
+        .mensagem.visivel { display: block; }
+        .mensagem.erro { color: #9f1239; background: #ffe4e6; }
+        .mensagem.sucesso { color: #065f46; background: #d1fae5; }
+        .layout {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 18px;
+        }
+        form, .lista {
+            padding: 20px;
+        }
+        h2 { margin: 0 0 16px; color: #14213d; }
+        label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+        input, textarea {
+            width: 100%;
+            margin-top: 6px;
+            border: 2px solid #d9eadf;
+            border-radius: 12px;
+            padding: 11px;
+            font: inherit;
+        }
+        textarea { min-height: 82px; resize: vertical; }
+        button {
+            border: 0;
+            border-radius: 999px;
+            padding: 10px 14px;
+            color: white;
+            background: #0b6b3b;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        button.perigo { background: #b91c1c; }
+        button.secundario { color: #14213d; background: #dff8e9; }
+        .botoes { display: flex; flex-wrap: wrap; gap: 8px; }
+        .grade {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+            gap: 14px;
+        }
+        .exercicio {
+            padding: 16px;
+        }
+        .exercicio h3 {
+            margin: 0 0 8px;
+            color: #0b6b3b;
+        }
+        .exercicio p { margin: 8px 0; line-height: 1.45; }
+        .tag {
+            display: inline-block;
+            margin: 4px 6px 4px 0;
+            border-radius: 999px;
+            padding: 5px 9px;
+            color: #14213d;
+            background: #dff8e9;
+            font-size: 0.85rem;
+            font-weight: 800;
+        }
+        @media (max-width: 850px) {
+            .painel, .layout { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Treino</h1>
+        <p>Lista gratuita de exercicios com peso do corpo para fazer em casa, na rua ou onde voce preferir se movimentar.</p>
+    </header>
+
+    <main>
+        <section class="painel">
+            <div class="cartao info">
+                <span>Exercicios cadastrados</span>
+                <strong id="totalTreinos">0</strong>
+            </div>
+            <div class="cartao info">
+                <span>Frontend</span>
+                <a class="link-frontend" href="http://localhost:5000/">http://localhost:5000/</a>
+            </div>
+            <div class="cartao info">
+                <span>API</span>
+                <a class="link-frontend" href="/treino">http://localhost:5000/treino</a>
+            </div>
+        </section>
+
+        <div id="mensagem" class="mensagem" role="alert"></div>
+
+        <section class="layout">
+            <form id="formCadastro" class="cartao">
+                <h2>Novo exercicio</h2>
+                <label>ID
+                    <input name="id" placeholder="ex: abdominal" required>
+                </label>
+                <label>Nome
+                    <input name="nome" placeholder="Nome do exercicio" required>
+                </label>
+                <label>Descricao
+                    <textarea name="descricao" placeholder="Objetivo do treino" required></textarea>
+                </label>
+                <label>Execucao
+                    <textarea name="execução" placeholder="Como executar" required></textarea>
+                </label>
+                <label>Genero
+                    <input name="genero" placeholder="ex: abdomen">
+                </label>
+                <div class="botoes">
+                    <button type="submit">Cadastrar</button>
+                    <button type="reset" class="secundario">Limpar</button>
+                </div>
+            </form>
+
+            <section class="cartao lista">
+                <h2>Todos os exercicios</h2>
+                <div id="gradeTreinos" class="grade"></div>
+            </section>
+        </section>
+    </main>
+
+    <script>
+        const API_TREINO = "/treino";
+        const mensagem = document.getElementById("mensagem");
+        const totalTreinos = document.getElementById("totalTreinos");
+        const gradeTreinos = document.getElementById("gradeTreinos");
+        const formCadastro = document.getElementById("formCadastro");
+
+        function mostrarMensagem(texto, tipo = "sucesso") {
+            mensagem.textContent = texto || "retorno de erros";
+            mensagem.className = `mensagem visivel ${tipo}`;
+        }
+
+        function textoErro(dados, resposta) {
+            if (dados && dados["retorno de erros"]) return dados["retorno de erros"];
+            if (dados && dados.mensagem) return dados.mensagem;
+            return `retorno de erros: status ${resposta.status}`;
+        }
+
+        async function chamarApi(url, opcoes = {}) {
+            const resposta = await fetch(url, opcoes);
+            const dados = await resposta.json().catch(() => null);
+
+            if (!resposta.ok) {
+                throw new Error(textoErro(dados, resposta));
+            }
+
+            return dados;
+        }
+
+        function renderizarTreinos(treinos) {
+            totalTreinos.textContent = treinos.length;
+            gradeTreinos.innerHTML = "";
+
+            if (treinos.length === 0) {
+                gradeTreinos.innerHTML = '<p>Nenhum exercicio cadastrado.</p>';
+                return;
+            }
+
+            treinos.forEach((treino) => {
+                const card = document.createElement("article");
+                card.className = "cartao exercicio";
+                card.innerHTML = `
+                    <h3>${treino.nome || treino.id}</h3>
+                    <span class="tag">${treino.id}</span>
+                    <span class="tag">${treino.genero || "geral"}</span>
+                    <p><strong>Descricao:</strong> ${treino.descricao || ""}</p>
+                    <p><strong>Execucao:</strong> ${treino["execução"] || ""}</p>
+                    <p><strong>Calorias:</strong> ${treino["média_caloria_gasta"] ?? 0}</p>
+                    <div class="botoes">
+                        <button class="perigo" type="button" data-id="${treino.id}">Excluir</button>
+                    </div>
+                `;
+                gradeTreinos.appendChild(card);
+            });
+        }
+
+        async function listarTreinos() {
+            try {
+                const resposta = await chamarApi(API_TREINO);
+                renderizarTreinos(Array.isArray(resposta.dados) ? resposta.dados : []);
+            } catch (erro) {
+                renderizarTreinos([]);
+                mostrarMensagem(erro.message || "retorno de erros", "erro");
+            }
+        }
+
+        formCadastro.addEventListener("submit", async (evento) => {
+            evento.preventDefault();
+            const dados = Object.fromEntries(new FormData(formCadastro).entries());
+            dados.id = dados.id.trim();
+            dados.nome = dados.nome.trim();
+            dados.descricao = dados.descricao.trim();
+            dados["execução"] = dados["execução"].trim();
+            dados.genero = dados.genero.trim() || "geral";
+
+            try {
+                const resposta = await chamarApi(API_TREINO, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(dados),
+                });
+                formCadastro.reset();
+                mostrarMensagem(resposta.mensagem || "Cadastrado com sucesso");
+                await listarTreinos();
+            } catch (erro) {
+                mostrarMensagem(erro.message || "retorno de erros", "erro");
+            }
+        });
+
+        gradeTreinos.addEventListener("click", async (evento) => {
+            const botao = evento.target.closest("button[data-id]");
+            if (!botao || !confirm(`Excluir o exercicio "${botao.dataset.id}"?`)) return;
+
+            try {
+                const resposta = await chamarApi(`${API_TREINO}/${encodeURIComponent(botao.dataset.id)}`, {
+                    method: "DELETE",
+                });
+                mostrarMensagem(resposta.mensagem || "Show ! deu certo");
+                await listarTreinos();
+            } catch (erro) {
+                mostrarMensagem(erro.message || "retorno de erros", "erro");
+            }
+        });
+
+        listarTreinos();
+    </script>
+</body>
+</html>
